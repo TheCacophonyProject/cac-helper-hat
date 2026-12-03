@@ -1,0 +1,3 @@
+[submodule "kicad-library"]
+	path = kicad/kicad-library
+	url = git@github.com:TheCacophonyProject/kicad-library.git

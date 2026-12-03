@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cac Helper</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Cac Helper</h1>
+  <div class="meta">
+    <span id="board-state" class="pill">checking board...</span>
+    <span id="host"></span>
+    <span id="version"></span>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button class="tab" data-tab="battery" aria-selected="true">Battery</button>
+  <button class="tab" data-tab="trap">Trap</button>
+  <button class="tab" data-tab="camera">Camera</button>
+  <button class="tab" data-tab="rp2040">RP2040</button>
+  <button class="tab" data-tab="system">System</button>
+</nav>
+
+<main>
+  <section id="tab-battery" class="panel">
+    <div class="card">
+      <h2>EEPROM</h2>
+      <div class="fields">
+        <label>PCB version
+          <input type="text" id="battery-pcb" inputmode="decimal" placeholder="v0.3.1">
+        </label>
+        <label>Device ID
+          <span class="hint">match the number on the box</span>
+          <input type="number" id="battery-id" min="1" step="1" placeholder="123">
+        </label>
+      </div>
+      <div class="actions">
+        <button class="primary" data-job="battery-eeprom">Program EEPROM</button>
+        <button data-read="battery">Read EEPROM</button>
+      </div>
+      <p class="note">The ID steps up by one after a successful program, ready for the next board.</p>
+    </div>
+
+    <div class="card">
+      <h2>ATtiny1616 firmware</h2>
+      <p class="firmware">Release: <strong id="battery-firmware">none</strong></p>
+      <div class="actions">
+        <button class="primary" data-job="battery-flash">Program ATtiny</button>
+        <button data-job="battery-check">Check chip</button>
+      </div>
+      <p class="note">Check chip pings it over UPDI without erasing anything.</p>
+    </div>
+
+    <div class="card">
+      <h2>Serial output</h2>
+      <div class="actions">
+        <button id="serial-toggle">Start reading</button>
+        <span id="serial-state" class="note"></span>
+      </div>
+      <dl id="serial-status" class="serial-status" hidden></dl>
+      <details>
+        <summary>Raw bytes</summary>
+        <pre id="serial-raw" class="serial-raw"></pre>
+      </details>
+      <p class="note">The battery sends its status every 10 seconds at 9600 baud.</p>
+    </div>
+  </section>
+
+  <section id="tab-trap" class="panel" hidden>
+    <div class="card">
+      <h2>EEPROM</h2>
+      <div class="fields">
+        <label>PCB version
+          <input type="text" id="trap-pcb" inputmode="decimal" placeholder="v0.1.0">
+        </label>
+        <label>Device ID
+          <span class="hint">match the number on the box</span>
+          <input type="number" id="trap-id" min="1" step="1" placeholder="456">
+        </label>
+      </div>
+      <div class="actions">
+        <button class="primary" data-job="trap-eeprom">Program EEPROM</button>
+        <button data-read="trap">Read EEPROM</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-camera" class="panel" hidden>
+    <div class="card">
+      <h2>EEPROM</h2>
+      <div class="fields">
+        <label>Main PCB<input type="text" id="camera-main" inputmode="decimal" placeholder="v1.0.0"></label>
+        <label>Power PCB<input type="text" id="camera-power" inputmode="decimal" placeholder="v1.0.0"></label>
+        <label>Touch PCB<input type="text" id="camera-touch" inputmode="decimal" placeholder="v1.0.0"></label>
+        <label>Mic PCB<input type="text" id="camera-mic" inputmode="decimal" placeholder="v1.0.0"></label>
+        <label class="checkbox">
+          <input type="checkbox" id="camera-audio-only">
+          Audio only, no lepton module
+        </label>
+      </div>
+      <div class="actions">
+        <button class="primary" data-job="tc2-eeprom">Program EEPROM</button>
+        <button data-read="camera">Read EEPROM</button>
+      </div>
+      <p class="note">The ID is generated and the time comes from the Pi's clock, so it needs to have been online for NTP.</p>
+    </div>
+  </section>
+
+  <section id="tab-rp2040" class="panel" hidden>
+    <div class="card">
+      <h2>Firmware</h2>
+      <p class="firmware">ELF: <strong id="rp2040-firmware">none uploaded</strong></p>
+      <div class="actions">
+        <label class="button">Upload .elf
+          <input type="file" id="rp2040-upload" accept=".elf" hidden>
+        </label>
+        <button class="primary" data-job="rp2040-flash">Flash RP2040</button>
+      </div>
+      <p class="note">Connect the RP2040's SWD to the 3 pin JST SH header on the HAT. Flashing verifies and then resets it.</p>
+    </div>
+
+    <div class="card">
+      <h2>Logs</h2>
+      <div class="actions">
+        <button id="rp2040-logs-toggle">Start reading</button>
+        <button id="rp2040-logs-clear">Clear</button>
+        <span id="rp2040-logs-state" class="note"></span>
+      </div>
+      <pre id="rp2040-logs" class="serial-raw logs"></pre>
+      <p class="note">Read from the RTT buffer over SWD. defmt logs are decoded with the uploaded ELF, so it has to be what is on the RP2040.</p>
+    </div>
+  </section>
+
+  <section id="tab-system" class="panel" hidden>
+    <div class="card">
+      <h2>Cable test</h2>
+      <div class="actions">
+        <button class="primary" data-job="cable-test">Test cable</button>
+      </div>
+      <p class="note">Leave the RJ25 end in the HAT and press the pogo end onto the HAT's Tag-Connect test pads (J3), then test. Every wire is checked for breaks and shorts.</p>
+    </div>
+
+    <div class="card">
+      <h2>Firmware</h2>
+      <p class="firmware">Battery ATtiny: <strong id="battery-firmware-2">none</strong></p>
+      <div class="actions">
+        <button class="primary" data-job="update">Check for updates</button>
+      </div>
+      <p class="note">Downloads the newest GitHub releases. Programming still works offline using what has already been downloaded.</p>
+    </div>
+
+    <div class="card">
+      <h2>Power</h2>
+      <div class="actions">
+        <button data-power="reboot">Reboot</button>
+        <button class="danger" data-power="shutdown">Shut down</button>
+      </div>
+      <p class="note">Shut down before pulling the power so the SD card doesn't get corrupted.</p>
+    </div>
+  </section>
+</main>
+
+<aside id="job" class="idle">
+  <div class="job-head">
+    <strong id="job-name">Nothing running</strong>
+    <span id="job-status"></span>
+    <button id="job-cancel" hidden>Cancel</button>
+    <button id="job-close" hidden>Close</button>
+  </div>
+  <div id="job-bar"><div id="job-fill"></div></div>
+  <pre id="job-log"></pre>
+</aside>
+
+<script src="app.js"></script>
+</body>
+</html>

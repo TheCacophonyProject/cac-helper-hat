@@ -1,0 +1,69 @@
+# Configuration for the Cacophony programmer. Everything here has a default,
+# so only the things that differ on your setup need to be set.
+
+# I2C bus the board EEPROMs are on. Empty means the first one found.
+i2cBus: ""
+
+# Downloaded firmware and the last values entered on the page are kept here.
+stateDir: /var/lib/cac-tool
+
+web:
+  # Port 80 means the operator only has to type the Pi's hostname. Use
+  # something like ":8080" if port 80 is taken.
+  address: ":80"
+
+attiny:
+  device: attiny1616
+  port: /dev/serial0
+  # Leave firmware empty to use the newest downloaded release.
+  firmware: ""
+  # Fuses written before the firmware, keyed by fuse offset.
+  fuses: {}
+
+# RP2040 programming and logs over SWD, through the 3 pin JST SH header (J103).
+rp2040:
+  # BCM GPIO numbers of the SWD pins.
+  swclk: 25
+  swdio: 24
+  # SWD clock in kHz.
+  speed: 1000
+  # Leave firmware empty to use the .elf last uploaded on the web page.
+  firmware: ""
+  # Local port openocd serves the RTT log buffer on.
+  rttPort: 19021
+
+releases:
+  checkOnStart: true
+  githubToken: ""
+
+# How the helper HAT is wired. Pins are BCM GPIO numbers, -1 turns that function off.
+hat:
+  gpioChip: gpiochip0
+  # The button runs buttonAction, so a job can be run in the field without a terminal.
+  # One of: tc2-eeprom, battery-eeprom, battery-flash, battery-check, trap-eeprom,
+  # rp2040-flash, cable-test, update. Empty means the button does nothing.
+  button: 21
+  buttonAction: battery-flash
+  # Status LEDs: red flashing = ready, blue flashing = running, green = done,
+  # all three flashing = failed.
+  ledRed: 11
+  ledGreen: 10
+  ledBlue: 9
+  # Driven low while an EEPROM is written (EEPROM_/WC on the cable).
+  eepromWC: 4
+  # Target TX (e.g. the battery's serial output), read with a software UART.
+  serialRX: 17
+  # 0.91" 128x32 OLED on the I2C bus (0x3C), showing what the HAT is doing.
+  oled:
+    enabled: true
+    # Turn the picture upside down.
+    rotate: false
+  # The Tag-Connect test pads (J3) the cable's pogo end is pressed onto for the
+  # cable test, by the signal on that pin of the cable.
+  cableTest:
+    wc: 13
+    sda: 16
+    tx: 12
+    scl: 20
+    gnd: 6
+    updi: 26

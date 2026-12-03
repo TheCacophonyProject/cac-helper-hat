@@ -1,0 +1,15 @@
+[Unit]
+Description=Cacophony helper HAT: web interface and HAT button
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/cac-tool
+Restart=always
+RestartSec=5
+# Needs port 80, the I2C bus, the UPDI UART and the GPIO chip.
+User=root
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,46 @@
+project_name: cac-tool
+
+version: 2
+
+release:
+  github:
+    owner: TheCacophonyProject
+    name: cac-helper-hat
+  name_template: '{{.Tag}}'
+
+builds:
+- id: cac-tool
+  goos:
+  - linux
+  goarch:
+  - arm64
+  main: ./cmd/cac-tool
+  ldflags: -s -w -X main.version={{.Version}}
+
+nfpms:
+- vendor: The Cacophony Project
+  homepage: http://cacophony.org.nz/
+  maintainer: Cacophony Developers <coredev@cacophony.org.nz>
+  description: Programs and debugs Cacophony products from the Cac helper HAT
+  license: GPL v3.0
+  file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Arch }}"
+  formats:
+    - deb
+  bindir: /usr/bin
+  # cac-tool takes over from these: same HAT, same pins and UART.
+  conflicts:
+    - battery-programmer
+  replaces:
+    - battery-programmer
+  contents:
+    - src: _release/cac-tool.service
+      dst: /etc/systemd/system/cac-tool.service
+    - src: _release/cac-tool.yaml
+      dst: /etc/cacophony/cac-tool.yaml.example
+  scripts:
+    postinstall: _release/postinstall.sh
+
+checksum:
+  name_template: '{{ .ProjectName }}_{{ .Version }}_checksums.txt'
+
+dist: dist
